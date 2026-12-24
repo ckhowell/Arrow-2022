@@ -1,3 +1,4 @@
+{% if site.google_analytics and site.google_analytics != "" %}
 <!-- Google tag (gtag.js) — GA4 -->
 <script async src="https://www.googletagmanager.com/gtag/js?id={{ site.google_analytics }}"></script>
 <script>
@@ -5,4 +6,33 @@
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', '{{ site.google_analytics }}');
+
+  // Enquiry events. Only form names and the chosen service are sent, never what a visitor typed.
+  (function () {
+    var formEvents = {
+      contact: 'generate_lead',
+      whitepaper: 'generate_lead',
+      resume: 'job_application'
+    };
+
+    // Invalid submissions never get here: form-validation.js stops them at the form.
+    document.addEventListener('submit', function (e) {
+      var name = e.target.getAttribute('name');
+      if (e.defaultPrevented || !formEvents.hasOwnProperty(name)) return;
+      var params = { form_name: name };
+      var service = e.target.querySelector('select[name="Challenges"]');
+      if (service && service.value) params.service = service.value;
+      gtag('event', formEvents[name], params);
+    });
+
+    document.addEventListener('click', function (e) {
+      var link = e.target.closest && e.target.closest('a[href]');
+      if (!link) return;
+      var href = link.getAttribute('href');
+      if (/membrain\.com\/meet\//i.test(href)) gtag('event', 'booking_click', { link_url: href });
+      else if (/^tel:/i.test(href)) gtag('event', 'phone_click');
+      else if (/^mailto:/i.test(href)) gtag('event', 'email_click');
+    });
+  })();
 </script>
+{% endif %}
