@@ -4,7 +4,7 @@ phone: "1300 903 527"
 description: "Australia's leading B2B sales consulting firm. Expert sales recruitment, training, coaching and strategy. 30+ years experience. Brisbane-based, Australia-wide."
 baseurl: "" # the subpath of your site, e.g. /blog
 url: "https://arrowexec.com.au" # the base hostname & protocol for your site, e.g. http://example.com
-google_analytics: G-XXXXXXXXXX # TODO: Replace with your real GA4 Measurement ID
+google_analytics: G-D94NNBW97X # GA4 Measurement ID for arrowexec.com.au. No Google tag is output if this is empty.
 
 # Permalinks
 permalink: pretty
