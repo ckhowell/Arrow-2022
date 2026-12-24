@@ -5,4 +5,4 @@ permalink: /robots.txt
 User-agent: *
 Allow: /
 
-Sitemap: https://arrowexec.com.au/sitemap.xml
+Sitemap: https://www.arrowexec.com.au/sitemap.xml
