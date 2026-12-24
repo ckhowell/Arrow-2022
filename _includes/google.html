@@ -11,7 +11,7 @@
   (function () {
     var formEvents = {
       contact: 'generate_lead',
-      whitepaper: 'generate_lead',
+      whitepaper: 'resource_request',
       resume: 'job_application'
     };
 
@@ -30,8 +30,8 @@
       if (!link) return;
       var href = link.getAttribute('href');
       if (/membrain\.com\/meet\//i.test(href)) gtag('event', 'booking_click', { link_url: href });
-      else if (/^tel:/i.test(href)) gtag('event', 'phone_click');
-      else if (/^mailto:/i.test(href)) gtag('event', 'email_click');
+      else if (/^tel:/i.test(href)) gtag('event', 'contact_click', { method: 'phone' });
+      else if (/^mailto:/i.test(href)) gtag('event', 'contact_click', { method: 'email' });
     });
   })();
 </script>
