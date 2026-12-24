@@ -19,9 +19,35 @@ plugins:
   - jekyll-feed
   - jekyll-sitemap
 
+# Keep test pages and vendor demos out of the sitemap
+defaults:
+  - scope:
+      path: "landing-*.html"
+    values:
+      sitemap: false
+  - scope:
+      path: "404-v*.html"
+    values:
+      sitemap: false
+  - scope:
+      path: "assets/vendor"
+    values:
+      sitemap: false
+
 # Exclude from processing.
 #
 exclude:
+  - CLAUDE.md
+  - QWEN.md
+  - Dockerfile
+  - docker-compose.yml
+  - package.json
+  - package-lock.json
+  - eslint.config.js
+  - "*.code-workspace"
+  - build/
+  - src/
+  - _pages/job-board-job-adder.html
   - .sass-cache/
   - .jekyll-cache/
   - gemfiles/
