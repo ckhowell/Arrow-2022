@@ -6,6 +6,14 @@ baseurl: "" # the subpath of your site, e.g. /blog
 url: "https://www.arrowexec.com.au" # the base hostname & protocol for your site, e.g. http://example.com
 google_analytics: G-D94NNBW97X # GA4 Measurement ID for arrowexec.com.au. No Google tag is output if this is empty.
 membrain_enquiry_form: 158f122b-8934-47e1-9a5b-0f580b8562e8 # Membrain Forms > "Arrow website enquiry"
+membrain_recruitment_form: "" # Membrain Forms > recruitment form ID. While empty, the recruitment pages keep the old Netlify form.
+# IDs of the hidden contact fields in Membrain that record where a lead came from. Empty fields are skipped.
+membrain_source_fields:
+  source: ""
+  medium: ""
+  campaign: ""
+  landing_page: ""
+  analytics_id: ""
 
 # Permalinks
 permalink: pretty
