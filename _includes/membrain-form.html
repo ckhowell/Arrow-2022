@@ -1,0 +1,28 @@
+{% comment %}
+  Website enquiry form, hosted by Membrain so each enquiry creates a prospect for Jason.
+  Fields, notifications and the /success redirect are set in Membrain:
+  System Setup > Membrain Forms > "Arrow website enquiry".
+  The matching CSS is in that form's Design tab.
+{% endcomment %}
+<div class="card-body" data-membrain-form>
+  <iframe title="Enquiry form" loading="lazy" style="border: 0; width: calc(100% + 8px); max-width: none; margin: 0 -4px; height: 860px;"
+    src="https://arrowexec.membrain.com/Form/{{ site.membrain_enquiry_form }}?Embedded=true&amp;TextColor=rgb(74%2C74%2C74)&amp;LinkColor=rgb(0%2C196%2C163)&amp;BackgroundColor=rgb(255%2C255%2C255)"></iframe>
+</div>
+<script>
+  (function () {
+    if (window.membrainFormsReady) return;
+    window.membrainFormsReady = true;
+    window.addEventListener('message', function (e) {
+      if (e.origin !== 'https://arrowexec.membrain.com' || !e.data) return;
+      document.querySelectorAll('[data-membrain-form]').forEach(function (box) {
+        var frame = box.querySelector('iframe');
+        if (frame.contentWindow !== e.source) return;
+        if (e.data.command === 'FormSize' && e.data.height > 0) frame.style.height = e.data.height + 'px';
+        // Sent only after Membrain accepts the enquiry, just before it opens the thank-you page.
+        if (e.data.command === 'FormSubmitted' && window.gtag) {
+          gtag('event', 'generate_lead', { form_name: 'contact', transport_type: 'beacon' });
+        }
+      });
+    });
+  })();
+</script>
