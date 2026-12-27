@@ -5,7 +5,6 @@
   The matching CSS is in that form's Design tab.
 {% endcomment %}
 <div class="card-body" data-membrain-form>
-  {% include heard-from-field.html class="mb-4" %}
   <iframe title="Enquiry form" loading="lazy" style="border: 0; width: calc(100% + 8px); max-width: none; margin: 0 -4px; height: 860px;"
     src="https://arrowexec.membrain.com/Form/{{ site.membrain_enquiry_form }}?Embedded=true&amp;TextColor=rgb(74%2C74%2C74)&amp;LinkColor=rgb(0%2C196%2C163)&amp;BackgroundColor=rgb(255%2C255%2C255)"></iframe>
 </div>
@@ -21,10 +20,7 @@
         if (e.data.command === 'FormSize' && e.data.height > 0) frame.style.height = e.data.height + 'px';
         // Sent only after Membrain accepts the enquiry, just before it opens the thank-you page.
         if (e.data.command === 'FormSubmitted' && window.gtag) {
-          var params = { form_name: 'contact', transport_type: 'beacon' };
-          var heardFrom = box.querySelector('select[name="heard_from"]').value;
-          if (heardFrom) params.heard_from = heardFrom;
-          gtag('event', 'generate_lead', params);
+          gtag('event', 'generate_lead', { form_name: 'contact', transport_type: 'beacon' });
         }
       });
     });
