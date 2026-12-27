@@ -558,6 +558,9 @@
         <div class="col-lg-6 col-md-6">
           <div class="card border-0 shadow-sm p-sm-2">
             <!-- Basic info -->
+            {% if site.membrain_recruitment_form and site.membrain_recruitment_form != "" %}
+            {% include membrain-form.html form_id=site.membrain_recruitment_form form_name="recruitment" %}
+            {% else %}
             <form class="card-body needs-validation border-bottom pb-3 pb-lg-4" novalidate name="contact" method="POST"
               data-netlify="true" action="/success">
               <input type="hidden" name="subject" value="Landing Page Contact Submission">
@@ -633,6 +636,7 @@
                 <button type="submit" class="btn btn-primary shadow-primary btn-lg">Send request</button>
               </div>
             </form>
+            {% endif %}
           </div>
         </div>
 

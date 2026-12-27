@@ -45,7 +45,11 @@
 
   {% include scripts.html %}
   <script src="https://arrowexec.membrain.com/Beacon/BeaconForm.js"></script>
-  <script>MBBeaconFormCreate({ subdomain: 'arrowexec', element: document.getElementById('membrainFormContainer_52cfa115-5493-4359-9303-f8ce7e74e176'), formId: '52cfa115-5493-4359-9303-f8ce7e74e176', width: '100%', height: 'auto' });</script>
+  <script>
+    membrainForms.whenReady(function (data) {
+      MBBeaconFormCreate({ subdomain: 'arrowexec', element: document.getElementById('membrainFormContainer_52cfa115-5493-4359-9303-f8ce7e74e176'), formId: '52cfa115-5493-4359-9303-f8ce7e74e176', width: '100%', height: 'auto', data: data });
+    });
+  </script>
 </body>
 
 </html>

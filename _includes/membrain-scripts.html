@@ -1,0 +1,94 @@
+{% comment %}
+  Shared code for every Membrain form. Loaded on every page from scripts.html, because the visitor's
+  source has to be saved on the page they land on, which often has no form.
+  1. Remembers where the visitor first came from and passes it to Membrain in hidden fields.
+     It does nothing until the field IDs are set under membrain_source_fields in _config.yml.
+  2. Fits the form's height and sends generate_lead when Membrain accepts an enquiry.
+{% endcomment %}
+<script>
+  (function () {
+    var fields = {{ site.membrain_source_fields | jsonify }} || {};
+    var enabled = Object.keys(fields).some(function (key) { return fields[key]; });
+    var storeKey = 'lead_source';
+    var maxAge = 90 * 24 * 60 * 60 * 1000;
+
+    function clean(value) { return String(value || '').slice(0, 150); }
+
+    function readSource() {
+      var now = Date.now();
+      try {
+        var saved = JSON.parse(localStorage.getItem(storeKey));
+        if (saved && now - saved.time < maxAge) return saved;
+      } catch (e) { /* storage blocked or empty */ }
+
+      var query = new URLSearchParams(location.search);
+      var referrer = '';
+      try { referrer = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : ''; } catch (e) { /* ignore */ }
+      if (referrer === location.hostname.replace(/^www\./, '')) referrer = '';
+      var isSearch = /(^|\.)(google|bing|duckduckgo|ecosia|yahoo)\./.test(referrer);
+      var paid = query.get('gclid') ? 'google' : '';
+      var source = {
+        time: now,
+        source: clean(query.get('utm_source') || paid || referrer || 'direct'),
+        medium: clean(query.get('utm_medium') || (paid ? 'cpc' : isSearch ? 'organic' : referrer ? 'referral' : 'none')),
+        campaign: clean(query.get('utm_campaign')),
+        landing_page: clean(location.pathname)
+      };
+      try { localStorage.setItem(storeKey, JSON.stringify(source)); } catch (e) { /* ignore */ }
+      return source;
+    }
+
+    var source = enabled ? readSource() : {};
+
+    // Google Analytics' anonymous visitor ID, so a won deal can later be matched to the first visit.
+    function analyticsId() {
+      var match = document.cookie.match(/(?:^|; )_ga=GA\d+\.\d+\.(\d+\.\d+)/);
+      return match ? match[1] : '';
+    }
+
+    function data() {
+      var values = Object.assign({}, source, { analytics_id: analyticsId() });
+      var result = {};
+      Object.keys(fields).forEach(function (key) {
+        if (fields[key] && values[key]) result['Person.CustomField' + fields[key]] = values[key];
+      });
+      return result;
+    }
+
+    // The visitor ID appears once the Google tag has loaded, so wait for it, but never longer than 2 seconds.
+    function whenReady(callback) {
+      var tries = 0;
+      (function check() {
+        if (!fields.analytics_id || analyticsId() || tries++ >= 20) callback(data());
+        else setTimeout(check, 100);
+      })();
+    }
+
+    window.membrainForms = { whenReady: whenReady };
+
+    function loadFrames() {
+      document.querySelectorAll('iframe[data-form-url]').forEach(function (frame) {
+        whenReady(function (extra) {
+          var query = new URLSearchParams(extra).toString();
+          frame.src = frame.getAttribute('data-form-url') + (query ? '&' + query : '');
+          frame.removeAttribute('data-form-url');
+        });
+      });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadFrames);
+    else loadFrames();
+
+    window.addEventListener('message', function (e) {
+      if (e.origin !== 'https://arrowexec.membrain.com' || !e.data) return;
+      document.querySelectorAll('[data-membrain-form]').forEach(function (box) {
+        var frame = box.querySelector('iframe');
+        if (!frame || frame.contentWindow !== e.source) return;
+        if (e.data.command === 'FormSize' && e.data.height > 0) frame.style.height = e.data.height + 'px';
+        // Sent only after Membrain accepts the enquiry, just before it opens the thank-you page.
+        if (e.data.command === 'FormSubmitted' && window.gtag) {
+          gtag('event', 'generate_lead', { form_name: box.getAttribute('data-membrain-form') || 'contact', transport_type: 'beacon' });
+        }
+      });
+    });
+  })();
+</script>
